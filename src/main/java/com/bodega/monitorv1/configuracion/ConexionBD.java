@@ -16,7 +16,7 @@ public class ConexionBD {
 
     private static final String URL = "jdbc:mysql://localhost:3306/monitor";
     private static final String USUARIO = "root";
-    private static final String PASSWORD = "";
+    private static final String PASSWORD = "MiClaveSegura123";
   
 
     public static Connection conectar() throws SQLException {

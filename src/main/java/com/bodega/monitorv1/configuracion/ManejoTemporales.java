@@ -21,12 +21,12 @@ public class ManejoTemporales {
 
     private DispositivoRepository repo;
     private CambiosPendientes cambios;
-    private Set<Integer> IDS;
+    
 
     public ManejoTemporales(DispositivoRepository repo, CambiosPendientes cambios) {
         this.cambios = cambios;
         this.repo = repo;
-        this.IDS = new HashSet();
+       
     }
 
     public boolean manejo_temporales() {

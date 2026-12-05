@@ -71,11 +71,12 @@ public class ScannerMacControlador implements mostrarDispositivos {
                     + " MAC: " + mac
                      +
                             " | FECHA " + hora.format(formato)
+                     + " |NOMBRE " + dispositivo.getSobrenombre()
             );
         }
         
     }
-
+    
 
 
     public boolean isMacscannerRealizado() {

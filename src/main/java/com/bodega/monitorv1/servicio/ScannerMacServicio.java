@@ -138,4 +138,6 @@ public class ScannerMacServicio {
     public Map<Integer, Dispositivo> obtenerDispositivos() {
         return repo.obtenertodos();
     }
+    
+    
 }

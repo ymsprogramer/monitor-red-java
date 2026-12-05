@@ -3,6 +3,7 @@
  */
 package com.bodega.monitorv1;
 
+import com.bodega.monitorv1.Controlador.ControladorGeneral;
 import com.bodega.monitorv1.Controlador.EscanerIpControlador;
 import com.bodega.monitorv1.Controlador.ScannerMacControlador;
 import com.bodega.monitorv1.configuracion.CambiosPendientes;
@@ -21,11 +22,10 @@ import java.io.IOException;
  *
  * @author Yordin
  */
-
 public class Monitorv1 {
 
     public static void main(String[] args) throws IOException, Exception {
-       
+
         System.out.println("Hello World!");
 
         DatosEntrada verficador = new DatosEntrada();
@@ -37,14 +37,14 @@ public class Monitorv1 {
         ConfiguracionFlujoDatos flujocon = new ConfiguracionFlujoDatos(repo_map, repo_bd);
 
         ManejoTemporales Manejoregistros = new ManejoTemporales(repo_map, repo_cambios);
-        ScannerIpServicio servicioip = new ScannerIpServicio(repo_map, config ,Manejoregistros );
+        ScannerIpServicio servicioip = new ScannerIpServicio(repo_map, config, Manejoregistros);
         ScannerMacServicio servicioMac = new ScannerMacServicio(repo_map, config);
-        
 
         Scaneos scan = new Scaneos();
 
         ScannerMacControlador MacScanner = new ScannerMacControlador(servicioMac);
         EscanerIpControlador ipscanner = new EscanerIpControlador(servicioip);
+        ControladorGeneral generalcontrol = new ControladorGeneral(repo_map, verficador);
 
         boolean respuesta_menu = true;
         boolean respuestam1 = false;
@@ -65,8 +65,7 @@ public class Monitorv1 {
                     if (flujocon.flujocarga()) {
 
                         System.out.println("los datos han sido cargados correctamente de la base de datos");
-                     
-                        
+
                     } else {
                         System.out.println("no se han encontardo datos en la base de datos");
                     }
@@ -97,7 +96,7 @@ public class Monitorv1 {
 
         } while (respuesta_menu);
 
-        /* menu del porgrama con coenccion a la base de datos */
+        /* menu del programa con coneccion a la base de datos */
         while (respuestam1) {
 
             System.out.println("-----menu----------");
@@ -107,6 +106,9 @@ public class Monitorv1 {
             System.out.println(" 4 : mostrar el scaneo de ip");
             System.out.println(" 5 : eliminar todos registros de la base datos  ");
             System.out.println(" 6 : actulizar cambios en la base de datos ");
+            System.out.println(" 7 : listar todos los dipositivos en orden ");
+            System.out.println(" 8 : buscar dipsoitivo por id ");
+            System.out.println(" 9 : nombrar o renombrar dispositivos ");
             System.out.println(" 0 : salir ");
 
             System.out.println("diguita una respuesta");
@@ -162,6 +164,19 @@ public class Monitorv1 {
                     break;
                 }
 
+                case 7 -> {
+                    generalcontrol.ObtenerDispositivosOganizadosPorId();
+                    break;
+                }
+                case 8 -> {
+                    generalcontrol.BuscarDispositivoPorId();
+                    break;
+                }
+                case 9 -> {
+                    generalcontrol.CambiarSobreNombre();
+                    break;
+                }
+
                 case 0 -> {
                     respuestam1 = false;
                     break;
@@ -176,7 +191,7 @@ public class Monitorv1 {
             }
 
         }
-        /* menu del porgrama sin coenccion a la base de datos */
+        /* menu del programa sin coneccion a la base de datos */
 
         while (respuestam2) {
 
@@ -186,6 +201,9 @@ public class Monitorv1 {
             System.out.println(" 3 : mostrar el scaneo de mac ");
             System.out.println(" 4 : mostrar el scaneo de ip");
             System.out.println(" 5 : mostara todos los datos ");
+            System.out.println(" 6 : listar todos los dipositivos en orden ");
+            System.out.println(" 7 : buscar dipsoitivo por id ");
+            System.out.println(" 8 : nombrar o renombrar dispositivos ");
             System.out.println(" 0 : salir ");
 
             System.out.println("diguita una respuesta");
@@ -196,8 +214,8 @@ public class Monitorv1 {
                 case 1 -> {
 
                     ipscanner.redEscaneoip();
-                    if (ipscanner.isEscaneoIpRealizado()){
-                        
+                    if (ipscanner.isEscaneoIpRealizado()) {
+
                     }
 
                     break;
@@ -228,6 +246,18 @@ public class Monitorv1 {
                 }
                 case 5 -> {
                     ipscanner.mostrarDispositivos();
+                    break;
+                }
+                case 6 -> {
+                    generalcontrol.ObtenerDispositivosOganizadosPorId();
+                    break;
+                }
+                case 7 -> {
+                    generalcontrol.BuscarDispositivoPorId();
+                    break;
+                }
+                case 8 -> {
+                    generalcontrol.CambiarSobreNombre();
                     break;
                 }
 

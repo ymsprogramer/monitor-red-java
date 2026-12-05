@@ -80,5 +80,25 @@ public class DispositivoRepository {
     }
     
     
+    public Dispositivo obtenerDispositivoPorSobrenombre( String sobrenombre ){
+        
+
+        for( var u : dispositivos.entrySet() ){
+            
+            String sobre_dispositivo = u.getValue().getSobrenombre();
+            
+            if(sobrenombre.equalsIgnoreCase(sobre_dispositivo) ){
+                
+                return u.getValue();
+       
+            }
+        
+        }
+    
+        return null;
+    
+    }
+    
+    
 
 }

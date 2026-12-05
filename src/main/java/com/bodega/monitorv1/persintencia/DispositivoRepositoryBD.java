@@ -38,16 +38,18 @@ public class DispositivoRepositoryBD {
         }
 
         String sql = """
-            INSERT INTO dispositivos (id, ip, mac, fecha_deteccion)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO dispositivos (id, ip, mac, fecha_deteccion ,sobrenombre)
+            VALUES (?, ?, ?, ? ,?)
             """;
 
-        try (Connection conexion = ConexionBD.conectar(); PreparedStatement ps = conexion.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.conectar();
+                PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setInt(1, d.getId());
             ps.setString(2, d.getIp());
             ps.setString(3, d.getMac());
             ps.setObject(4, d.getFechaDeteccion());
+            ps.setString(5, d.getSobrenombre());
 
             ps.executeUpdate();
 
@@ -66,9 +68,10 @@ public class DispositivoRepositoryBD {
 
     public void cargar() throws SQLException {
 
-        String sql = "SELECT id, ip, mac, fecha_deteccion FROM dispositivos";
+        String sql = "SELECT id, ip, mac, fecha_deteccion ,sobrenombre FROM dispositivos";
 
-        try (Connection conexion = ConexionBD.conectar(); PreparedStatement sentencia = conexion.prepareStatement(sql); ResultSet resultado = sentencia.executeQuery()) {
+        try (Connection conexion = ConexionBD.conectar(); PreparedStatement sentencia = conexion.prepareStatement(sql);
+                ResultSet resultado = sentencia.executeQuery()) {
 
             while (resultado.next()) {
 
@@ -76,12 +79,14 @@ public class DispositivoRepositoryBD {
                 String ip = resultado.getString("ip");
                 String mac = resultado.getString("mac");
                 LocalDateTime fecha = resultado.getObject("fecha_deteccion", LocalDateTime.class);
+                String sobrenombre = resultado.getString("sobrenombre");
 
                 Dispositivo dispositivo = new Dispositivo();
                 dispositivo.setId(id);
                 dispositivo.setIp(ip);
                 dispositivo.setMac(mac);
                 dispositivo.setFechaDeteccion(fecha);
+                dispositivo.setSobrenombre(sobrenombre);
 
                 repo.guardarmap(id, dispositivo);
                 repo.guardarMacs(dispositivo);
@@ -93,16 +98,19 @@ public class DispositivoRepositoryBD {
 
         String sql = """
         UPDATE dispositivos
-        SET ip = ?, mac = ?, fecha_deteccion = ?
+        SET ip = ?, mac = ?, fecha_deteccion = ? , sobrenombre = ? ,
         WHERE id = ?
         """;
 
-        try (Connection conexion = ConexionBD.conectar(); PreparedStatement ps = conexion.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.conectar();
+                PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setString(1, d.getIp());
             ps.setString(2, d.getMac());
             ps.setObject(3, d.getFechaDeteccion());
-            ps.setInt(4, d.getId());
+            ps.setString(4, d.getSobrenombre());
+            ps.setInt(5, d.getId());
+            
 
             ps.executeUpdate();
 
@@ -122,7 +130,8 @@ public class DispositivoRepositoryBD {
         WHERE id = ?
         """;
 
-        try (Connection conexion = ConexionBD.conectar(); PreparedStatement ps = conexion.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.conectar(); 
+                PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setInt(1, id);
 
@@ -135,7 +144,8 @@ public class DispositivoRepositoryBD {
     public boolean existeId(int id) throws SQLException {
         String sql = "SELECT COUNT(*) FROM dispositivos WHERE id = ?";
 
-        try (Connection conexion = ConexionBD.conectar(); PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.conectar();
+                PreparedStatement sentencia = conexion.prepareStatement(sql)) {
 
             sentencia.setInt(1, id);
 
@@ -151,7 +161,8 @@ public class DispositivoRepositoryBD {
     public boolean hayDispositivos() throws SQLException {
         String sql = "SELECT COUNT(*)  FROM dispositivos";
 
-        try (Connection conexion = ConexionBD.conectar(); PreparedStatement sentencia = conexion.prepareStatement(sql); ResultSet resultado = sentencia.executeQuery()) {
+        try (Connection conexion = ConexionBD.conectar();
+                PreparedStatement sentencia = conexion.prepareStatement(sql); ResultSet resultado = sentencia.executeQuery()) {
 
             resultado.next();
 

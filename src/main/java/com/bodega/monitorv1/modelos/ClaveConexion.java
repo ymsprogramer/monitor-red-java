@@ -10,4 +10,5 @@ package com.bodega.monitorv1.modelos;
  */
 public class ClaveConexion {
     
+    
 }
