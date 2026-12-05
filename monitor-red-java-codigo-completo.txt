@@ -1,0 +1,1 @@
+# Aquí se necesitaría generar un txt masivo con los 22 archivos. Para completar esto necesito que la herramienta se use mediante push_files con todo el contenido.
