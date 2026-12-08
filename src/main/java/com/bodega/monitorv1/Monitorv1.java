@@ -17,6 +17,8 @@ import com.bodega.monitorv1.servicio.Scaneos;
 import com.bodega.monitorv1.servicio.ScannerIpServicio;
 import com.bodega.monitorv1.servicio.ScannerMacServicio;
 import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  *
@@ -24,7 +26,13 @@ import java.io.IOException;
  */
 public class Monitorv1 {
 
+    private static final Logger log = LoggerFactory.getLogger(Monitorv1.class);
+
     public static void main(String[] args) throws IOException, Exception {
+        log.debug("prueba debug");
+        log.info("prueba info");
+        log.warn("prueba warn");
+        log.error("prueba error");
 
         System.out.println("Hello World!");
 
