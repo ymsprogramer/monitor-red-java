@@ -29,6 +29,7 @@ public class Monitorv1 {
     private static final Logger log = LoggerFactory.getLogger(Monitorv1.class);
 
     public static void main(String[] args) throws IOException, Exception {
+        
         log.debug("prueba debug");
         log.info("prueba info");
         log.warn("prueba warn");

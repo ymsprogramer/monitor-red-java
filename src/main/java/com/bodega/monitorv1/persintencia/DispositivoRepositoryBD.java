@@ -19,8 +19,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class DispositivoRepositoryBD {
+
+    private static final Logger log = LoggerFactory.getLogger(DispositivoRepositoryBD.class);
 
     private DispositivoRepository repo;
     private CambiosPendientes cambios;
@@ -33,7 +37,7 @@ public class DispositivoRepositoryBD {
     public void guardar(Dispositivo d) throws SQLException {
 
         if (existeId(d.getId())) {
-
+            log.error("la variable ya existe" + d);
             return;
         }
 
@@ -42,8 +46,7 @@ public class DispositivoRepositoryBD {
             VALUES (?, ?, ?, ? ,?)
             """;
 
-        try (Connection conexion = ConexionBD.conectar();
-                PreparedStatement ps = conexion.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.conectar(); PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setInt(1, d.getId());
             ps.setString(2, d.getIp());
@@ -54,6 +57,7 @@ public class DispositivoRepositoryBD {
             ps.executeUpdate();
 
         } catch (SQLException e) {
+            log.error("No se pudo gurdar la aplicaion  {}", d, e);
         }
     }
 
@@ -70,8 +74,7 @@ public class DispositivoRepositoryBD {
 
         String sql = "SELECT id, ip, mac, fecha_deteccion ,sobrenombre FROM dispositivos";
 
-        try (Connection conexion = ConexionBD.conectar(); PreparedStatement sentencia = conexion.prepareStatement(sql);
-                ResultSet resultado = sentencia.executeQuery()) {
+        try (Connection conexion = ConexionBD.conectar(); PreparedStatement sentencia = conexion.prepareStatement(sql); ResultSet resultado = sentencia.executeQuery()) {
 
             while (resultado.next()) {
 
@@ -98,23 +101,22 @@ public class DispositivoRepositoryBD {
 
         String sql = """
         UPDATE dispositivos
-        SET ip = ?, mac = ?, fecha_deteccion = ? , sobrenombre = ? ,
+        SET ip = ?, mac = ?, fecha_deteccion = ? , sobrenombre = ? 
         WHERE id = ?
         """;
 
-        try (Connection conexion = ConexionBD.conectar();
-                PreparedStatement ps = conexion.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.conectar(); PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setString(1, d.getIp());
             ps.setString(2, d.getMac());
             ps.setObject(3, d.getFechaDeteccion());
             ps.setString(4, d.getSobrenombre());
             ps.setInt(5, d.getId());
-            
 
             ps.executeUpdate();
 
         } catch (SQLException e) {
+            log.error("No se pudo actualizar  {}", d, e);
         }
 
     }
@@ -130,22 +132,21 @@ public class DispositivoRepositoryBD {
         WHERE id = ?
         """;
 
-        try (Connection conexion = ConexionBD.conectar(); 
-                PreparedStatement ps = conexion.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.conectar(); PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setInt(1, id);
 
             ps.executeUpdate();
 
         } catch (SQLException e) {
+             log.error("No se pudo eliminar   {}", id , e);
         }
     }
 
     public boolean existeId(int id) throws SQLException {
         String sql = "SELECT COUNT(*) FROM dispositivos WHERE id = ?";
 
-        try (Connection conexion = ConexionBD.conectar();
-                PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+        try (Connection conexion = ConexionBD.conectar(); PreparedStatement sentencia = conexion.prepareStatement(sql)) {
 
             sentencia.setInt(1, id);
 
@@ -161,8 +162,9 @@ public class DispositivoRepositoryBD {
     public boolean hayDispositivos() throws SQLException {
         String sql = "SELECT COUNT(*)  FROM dispositivos";
 
-        try (Connection conexion = ConexionBD.conectar();
-                PreparedStatement sentencia = conexion.prepareStatement(sql); ResultSet resultado = sentencia.executeQuery()) {
+        try (Connection conexion = ConexionBD.conectar(); 
+                PreparedStatement sentencia = conexion.prepareStatement(sql);
+                ResultSet resultado = sentencia.executeQuery()) {
 
             resultado.next();
 
@@ -179,10 +181,10 @@ public class DispositivoRepositoryBD {
         for (var entrada : dispositivos.entrySet()) {
             Dispositivo dispositivo = entrada.getValue();
 
-           
             if (dispositivo.getMac() == null || dispositivo.getMac().isEmpty()) {
+                log.warn("No se pudo cargar este dispositivo sin mac {}", dispositivo);
                 int id = dispositivo.getId();
-                cambios.agregarEliminacion(id); 
+                cambios.agregarEliminacion(id);
             }
         }
 
