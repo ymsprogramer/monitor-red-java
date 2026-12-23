@@ -7,6 +7,7 @@ package com.bodega.monitorv1.servicio;
 import com.bodega.monitorv1.configuracion.ConfiguracionRed;
 import com.bodega.monitorv1.configuracion.ManejoTemporales;
 import com.bodega.monitorv1.modelos.Dispositivo;
+import com.bodega.monitorv1.persintencia.DispositivoRepositoryBD;
 import com.bodega.monitorv1.repository.DispositivoRepository;
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -18,15 +19,18 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
  
 public class ScannerIpServicio {
  
     private static final int TIMEOUT_PING_MS = 300;
+    private static final Logger log = LoggerFactory.getLogger(ScannerIpServicio.class);
  
     private DispositivoRepository repo;
     private ConfiguracionRed config;
     private ManejoTemporales Manejo;
- 
+  
     public ScannerIpServicio(DispositivoRepository repo, ConfiguracionRed config, ManejoTemporales Manejo) {
         this.repo = repo;
         this.config = config;
@@ -42,15 +46,23 @@ public class ScannerIpServicio {
         
         
         if(config.obtenerInterfaz() == null){
-            
+            log.warn(" no se detecto ninguna interface de red ");
         return false ;
         }
+        
+        
         
  
         String red = config.getBaseEscaneo();
         int total = config.IpsUtilizables();
+        
+        int prefijo = config.getPrefijo();
+        if( prefijo != 24 ){
+        log.warn(" red no soportada  , !/24");
+        return false ;
+        }
  
-        long inicio = System.nanoTime();
+      
  
     
         List<Callable<String>> tareas = new ArrayList<>();
@@ -94,8 +106,7 @@ public class ScannerIpServicio {
             }
         }
  
-        long milisegundos = (System.nanoTime() - inicio) / 1_000_000;
-        System.out.println("Escaneo de IP terminado en " + milisegundos + " ms");
+       
  
         return true;
     }

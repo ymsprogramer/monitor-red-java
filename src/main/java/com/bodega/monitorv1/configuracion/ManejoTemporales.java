@@ -5,6 +5,7 @@
 package com.bodega.monitorv1.configuracion;
 
 import com.bodega.monitorv1.modelos.Dispositivo;
+import com.bodega.monitorv1.persintencia.DispositivoRepositoryBD;
 import com.bodega.monitorv1.repository.DispositivoRepository;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -12,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  *
@@ -21,7 +24,7 @@ public class ManejoTemporales {
 
     private DispositivoRepository repo;
     private CambiosPendientes cambios;
-    
+    private static final Logger log = LoggerFactory.getLogger(ManejoTemporales.class);
 
     public ManejoTemporales(DispositivoRepository repo, CambiosPendientes cambios) {
         this.cambios = cambios;
@@ -39,6 +42,7 @@ public class ManejoTemporales {
             List<Integer> macs = repo.obtenerIdsPorMac(mac);
 
             if (macs == null || macs.size() < 2) {
+                log.info("esta asociado a una sola mac ", dispositivo);
                 continue;
             }
 
@@ -95,6 +99,7 @@ public class ManejoTemporales {
         }
 
         for (Integer id : cambios.obtenerIdsParaEliminar()) {
+            log.warn("borrando id"+ id );
             repo.BorrarId(id);
         }
 
@@ -145,6 +150,7 @@ public class ManejoTemporales {
         }
 
         if (repo.obtenerDispositivoPorId(id) == null) {
+            
             return id;
         }
 
